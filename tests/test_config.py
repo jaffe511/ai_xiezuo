@@ -28,17 +28,21 @@ class TestConfigManager:
 
     def test_default_config_loading(self):
         """测试默认配置加载"""
-        manager = ConfigManager()
-        assert manager.get('api_key') == ''
-        assert manager.get('model') == 'claude-3-5-sonnet-20241022'
-        assert manager.get('max_tokens') == 2000
-        assert manager.get('temperature') == 0.7
-        assert manager.get('context_window') == 100000
+        with tempfile.TemporaryDirectory() as tmpdir:
+            config_path = os.path.join(tmpdir, 'config.yaml')
+            manager = ConfigManager(config_path)
+            assert manager.get('api_key') == ''
+            assert manager.get('model') == 'claude-3-5-sonnet-20241022'
+            assert manager.get('max_tokens') == 2000
+            assert manager.get('temperature') == 0.7
+            assert manager.get('context_window') == 100000
 
     def test_get_with_existing_key(self):
         """测试获取存在的配置项"""
-        manager = ConfigManager()
-        assert manager.get('model') == 'claude-3-5-sonnet-20241022'
+        with tempfile.TemporaryDirectory() as tmpdir:
+            config_path = os.path.join(tmpdir, 'config.yaml')
+            manager = ConfigManager(config_path)
+            assert manager.get('model') == 'claude-3-5-sonnet-20241022'
 
     def test_get_with_non_existing_key(self):
         """测试获取不存在的配置项"""
@@ -47,14 +51,18 @@ class TestConfigManager:
 
     def test_get_with_default_value(self):
         """测试获取不存在的配置项并提供默认值"""
-        manager = ConfigManager()
-        assert manager.get('non_existent_key', 'default') == 'default'
+        with tempfile.TemporaryDirectory() as tmpdir:
+            config_path = os.path.join(tmpdir, 'config.yaml')
+            manager = ConfigManager(config_path)
+            assert manager.get('non_existent_key', 'default') == 'default'
 
     @patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'test-api-key-from-env'})
     def test_environment_variable_priority(self):
         """测试环境变量优先级"""
-        manager = ConfigManager()
-        assert manager.get('api_key') == 'test-api-key-from-env'
+        with tempfile.TemporaryDirectory() as tmpdir:
+            config_path = os.path.join(tmpdir, 'config.yaml')
+            manager = ConfigManager(config_path)
+            assert manager.get('api_key') == 'test-api-key-from-env'
 
     def test_config_file_reading(self):
         """测试配置文件读取"""

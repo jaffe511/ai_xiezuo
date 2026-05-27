@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Novel Generator</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>🎭 AI Novel Generator</h1>
+            <div class="status-bar">
+                <span class="model-info">模型: {{ model }}</span>
+                <span class="provider-info">{{ api_provider }}</span>
+            </div>
+        </header>
+
+        <!-- 主要内容区 -->
+        <main class="main">
+            <!-- 生成控制区 -->
+            <section class="control-panel">
+                <div class="panel-header">
+                    <h2>生成设置</h2>
+                </div>
+
+                <form id="generateForm">
+                    <!-- 模式选择 -->
+                    <div class="form-group">
+                        <label for="mode">生成模式</label>
+                        <select id="mode" name="mode" required>
+                            <option value="continue">续写模式</option>
+                            <option value="outline">大纲生成</option>
+                            <option value="custom">自定义生成</option>
+                            <option value="world-building">世界观构建</option>
+                            <option value="character">角色设计</option>
+                            <option value="plot">情节设计</option>
+                        </select>
+                    </div>
+
+                    <!-- 提示词输入 -->
+                    <div class="form-group">
+                        <label for="prompt">提示词</label>
+                        <textarea 
+                            id="prompt" 
+                            name="prompt" 
+                            rows="4" 
+                            placeholder="输入您的创作提示..."
+                            required></textarea>
+                    </div>
+
+                    <!-- 高级选项 -->
+                    <div class="advanced-options">
+                        <button type="button" class="toggle-btn" id="toggleAdvanced">
+                            高级选项 ▼
+                        </button>
+                        <div class="advanced-fields" id="advancedFields" style="display: none;">
+                            <div class="form-group">
+                                <label for="style">风格</label>
+                                <input 
+                                    type="text" 
+                                    id="style" 
+                                    name="style" 
+                                    placeholder="如：现代小说、科幻悬疑、古典文学">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="characters">角色</label>
+                                <input 
+                                    type="text" 
+                                    id="characters" 
+                                    name="characters" 
+                                    placeholder="主要角色描述">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="background">背景设定</label>
+                                <input 
+                                    type="text" 
+                                    id="background" 
+                                    name="background" 
+                                    placeholder="故事背景或世界观">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="chapters">章节数 (大纲模式)</label>
+                                <input 
+                                    type="number" 
+                                    id="chapters" 
+                                    name="chapters" 
+                                    value="10" 
+                                    min="1" 
+                                    max="50">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" id="generateBtn">
+                            🚀 开始生成
+                        </button>
+                        <button type="button" class="btn-secondary" id="clearBtn">
+                            🗑️ 清空内容
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 结果展示区 -->
+            <section class="result-panel">
+                <div class="panel-header">
+                    <h2>生成结果</h2>
+                    <div class="result-actions">
+                        <button class="btn-small" id="copyBtn">📋 复制</button>
+                        <button class="btn-small" id="downloadBtn">💾 下载</button>
+                    </div>
+                </div>
+
+                <div class="result-content" id="resultContent">
+                    <div class="placeholder">
+                        <div class="placeholder-icon">✨</div>
+                        <p>生成的内容将在这里显示</p>
+                    </div>
+                </div>
+
+                <!-- 加载状态 -->
+                <div class="loading" id="loadingIndicator" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>AI 正在创作中...</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- 历史记录 -->
+        <aside class="history-panel">
+            <div class="panel-header">
+                <h2>历史记录</h2>
+                <button class="btn-small" id="clearHistory">清空</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="empty-history">暂无历史记录</div>
+            </div>
+        </aside>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>Powered by AI Novel Generator | 使用 {{ api_provider }} API</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

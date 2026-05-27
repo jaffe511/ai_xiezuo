@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Novel Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #6366f1;
+            margin-bottom: 12px;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .model-info,
+        .provider-info {
+            padding: 6px 12px;
+            background: #f3f4f6;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .main {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 16px;
+                gap: 16px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                padding: 20px 16px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .panel {
+                border-radius: 10px;
+            }
+            
+            .panel-header {
+                padding: 14px 16px;
+            }
+            
+            .panel-header h2 {
+                font-size: 16px;
+            }
+            
+            .panel-content {
+                padding: 16px;
+            }
+            
+            .form-group {
+                margin-bottom: 16px;
+            }
+            
+            .form-group label {
+                font-size: 13px;
+                margin-bottom: 6px;
+            }
+            
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 8px 10px;
+                font-size: 14px;
+                border-radius: 6px;
+            }
+            
+            .form-group textarea {
+                min-height: 80px;
+            }
+            
+            .btn-primary {
+                padding: 12px 20px;
+                font-size: 15px;
+                width: 100%;
+            }
+            
+            .provider-badge {
+                font-size: 12px;
+                padding: 4px 10px;
+            }
+            
+            .provider-info {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 12px;
+                gap: 12px;
+            }
+            
+            .header {
+                padding: 16px 12px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .header .badge {
+                font-size: 11px;
+                padding: 3px 8px;
+            }
+            
+            .panel {
+                border-radius: 8px;
+            }
+            
+            .panel-header {
+                padding: 12px 14px;
+            }
+            
+            .panel-header h2 {
+                font-size: 15px;
+            }
+            
+            .panel-content {
+                padding: 12px 14px;
+            }
+            
+            .form-group {
+                margin-bottom: 14px;
+            }
+            
+            .form-group label {
+                font-size: 12px;
+                margin-bottom: 5px;
+            }
+            
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 8px 10px;
+                font-size: 13px;
+                border-radius: 6px;
+            }
+            
+            .form-group textarea {
+                min-height: 70px;
+            }
+            
+            .btn-primary {
+                padding: 11px 18px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                padding: 8px;
+                gap: 8px;
+            }
+            
+            .header {
+                padding: 12px 8px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .panel-content {
+                padding: 10px 12px;
+            }
+            
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                font-size: 12px;
+                padding: 7px 8px;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: #f3f4f6;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .panel-content {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+.btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        @media (hover: hover) {
+            .btn:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+.btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            min-height: 48px;
+            min-width: 48px;
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        
+        @media (hover: hover) {
+            .btn-primary:hover {
+                background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%);
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            }
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #4f46e5;
+        }
+
+        .btn-primary:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e5e7eb;
+        }
+
+        .btn-action {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-action:hover:not(:disabled) {
+            background: #059669;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #d97706;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .result-content {
+            padding: 20px;
+            min-height: 300px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-size: 15px;
+            line-height: 1.8;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            user-select: text; /* 允许文本选择 */
+        }
+
+        .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            color: #9ca3af;
+            user-select: none;
+        }
+
+        .placeholder-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .content-display {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.8;
+            color: #1f2937;
+        }
+
+        .content-display p {
+            margin-bottom: 16px;
+        }
+
+        .content-display h1,
+        .content-display h2,
+        .content-display h3 {
+            color: #1f2937;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f3f4f6;
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 输出面板样式 */
+        .result-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            max-height: 70vh;
+        }
+
+        .result-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 20px;
+            border-bottom: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            margin: 0;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .result-actions .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .result-actions .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-copy {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-copy:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-select {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-select:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-clear {
+            background: rgba(239, 68, 68, 0.3);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-clear:hover {
+            background: rgba(239, 68, 68, 0.5);
+        }
+
+        .btn-download {
+            background: rgba(16, 185, 129, 0.3);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-download:hover {
+            background: rgba(16, 185, 129, 0.5);
+        }
+
+        .result-container {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .result-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .result-wrapper::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .result-wrapper::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+
+        .result-wrapper::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .result-wrapper::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .result-content {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            min-height: 200px;
+            position: relative;
+        }
+
+        .result-content.has-content {
+            background: linear-gradient(to bottom, #ffffff, #f8fafc);
+        }
+
+        .result-content.empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            border: 2px dashed #d1d5db;
+            background: #f9fafb;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .placeholder-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .placeholder-text {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .placeholder-sub {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .content-display {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #1f2937;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .content-display p {
+            margin-bottom: 16px;
+            text-indent: 2em;
+        }
+
+        .content-display p:first-child {
+            text-indent: 0;
+        }
+
+        .content-display h1,
+        .content-display h2,
+        .content-display h3 {
+            color: #111827;
+            margin-top: 24px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .content-display h1 {
+            font-size: 28px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .content-display h2 {
+            font-size: 24px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .content-display h3 {
+            font-size: 20px;
+        }
+
+        .content-display strong {
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .content-display em {
+            color: #4b5563;
+            font-style: italic;
+        }
+
+        .result-status {
+            padding: 12px 20px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .status-info {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .status-info span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-processing {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .toast.success {
+            border-left: 4px solid #22c55e;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        /* 结果区域响应式优化 */
+        @media (max-width: 768px) {
+            .result-section {
+                padding: 16px;
+                gap: 16px;
+            }
+            
+            .result-header {
+                padding: 16px;
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .header-title {
+                font-size: 18px;
+            }
+            
+            .header-buttons {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+            }
+            
+            .btn {
+                padding: 10px 14px;
+                font-size: 13px;
+                min-height: 44px;
+                min-width: 44px;
+            }
+            
+            .btn-icon {
+                font-size: 18px;
+            }
+            
+            .result-content {
+                padding: 20px 16px;
+                min-height: 300px;
+                font-size: 15px;
+                line-height: 1.8;
+            }
+            
+            .content-display p {
+                margin-bottom: 16px;
+            }
+            
+            .status-bar {
+                flex-direction: column;
+                gap: 8px;
+                padding: 12px 16px;
+            }
+            
+            .status-main {
+                width: 100%;
+                justify-content: center;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            
+            .status-details {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            
+            .status-item {
+                font-size: 12px;
+            }
+            
+            .placeholder-icon {
+                font-size: 64px;
+            }
+            
+            .placeholder-text {
+                font-size: 16px;
+            }
+            
+            .placeholder-sub {
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .result-section {
+                padding: 12px;
+                gap: 12px;
+            }
+            
+            .result-header {
+                padding: 12px;
+            }
+            
+            .header-title {
+                font-size: 16px;
+            }
+            
+            .header-buttons {
+                gap: 6px;
+            }
+            
+            .btn {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            
+            .btn span:not(.btn-icon) {
+                display: none;
+            }
+            
+            .btn span.btn-icon {
+                display: inline;
+            }
+            
+            .result-content {
+                padding: 16px 12px;
+                min-height: 250px;
+                font-size: 14px;
+                line-height: 1.7;
+            }
+            
+            .status-badge {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .result-section {
+                padding: 8px;
+                gap: 8px;
+            }
+            
+            .result-content {
+                padding: 12px 8px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>AI Novel Generator</h1>
+            <div class="status-bar">
+                <span class="model-info">模型: {{ model }}</span>
+                <span class="provider-info">{{ api_provider }}</span>
+            </div>
+        </div>
+
+        <!-- 主要内容区 -->
+        <div class="main">
+            <!-- 控制面板 -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>生成设置</h2>
+                </div>
+                <div class="panel-content">
+                    <form id="generateForm">
+                        <!-- 模式选择 -->
+                        <div class="form-group">
+                            <label for="mode">生成模式</label>
+                            <select id="mode" name="mode" required onchange="toggleModeOptions()">
+                                <option value="continue">续写模式</option>
+                                <option value="outline">大纲生成</option>
+                                <option value="custom">自定义生成</option>
+                                <option value="world-building">世界观构建</option>
+                                <option value="character">角色设计</option>
+                                <option value="plot">情节设计</option>
+                                <option value="ai-detector-removal">AI消痕</option>
+                                <option value="ai-deduplication">AI降重</option>
+                            </select>
+                        </div>
+
+                        <!-- 提示词输入 -->
+                        <div class="form-group">
+                            <label for="prompt">提示词</label>
+                            <textarea 
+                                id="prompt" 
+                                name="prompt" 
+                                rows="4" 
+                                placeholder="输入您的创作提示或需要处理的文本..."
+                                required></textarea>
+                        </div>
+
+                        <!-- 高级选项 -->
+                        <div class="form-group">
+                            <label for="style">风格 (可选)</label>
+                            <input 
+                                type="text" 
+                                id="style" 
+                                name="style" 
+                                placeholder="如：现代小说、科幻悬疑、古典文学">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="characters">角色 (可选)</label>
+                            <input 
+                                type="text" 
+                                id="characters" 
+                                name="characters" 
+                                placeholder="主要角色描述">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="background">背景设定 (可选)</label>
+                            <input 
+                                type="text" 
+                                id="background" 
+                                name="background" 
+                                placeholder="故事背景或世界观">
+                        </div>
+
+                        <!-- 降重强度选项 (仅AI降重模式显示) -->
+                        <div class="form-group" id="intensityGroup" style="display: none;">
+                            <label for="intensity">降重强度</label>
+                            <select id="intensity" name="intensity">
+                                <option value="light">轻度降重</option>
+                                <option value="medium" selected>中度降重</option>
+                                <option value="heavy">重度降重</option>
+                            </select>
+                            <small style="color: #6b7280; font-size: 12px; margin-top: 4px;">
+                                轻度：保持原有结构和词汇<br>
+                                中度：调整句式和表达方式<br>
+                                重度：大幅改写，使用不同词汇
+                            </small>
+                        </div>
+
+                        <!-- 提交按钮 -->
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="generateBtn">
+                                开始生成
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="clearBtn">
+                                清空内容
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 结果展示区 -->
+            <div class="panel result-panel">
+                <div class="result-header">
+                    <h2>✨ 生成结果</h2>
+                    <div class="result-actions">
+                        <button class="btn btn-copy" id="copyBtn" title="复制到剪贴板">
+                            📋 复制
+                        </button>
+                        <button class="btn btn-select" id="selectAllBtn" title="全选文本">
+                            📝 全选
+                        </button>
+                        <button class="btn btn-clear" id="clearBtn" title="清空内容">
+                            🗑️ 清空
+                        </button>
+                        <button class="btn btn-download" id="downloadBtn" title="下载为文件">
+                            💾 下载
+                        </button>
+                    </div>
+                </div>
+
+                <div class="result-container">
+                    <div class="result-wrapper">
+                        <div class="result-content empty" id="resultContent">
+                            <div class="placeholder">
+                                <div class="placeholder-icon">✨</div>
+                                <div class="placeholder-text">生成的内容将在这里显示</div>
+                                <div class="placeholder-sub">选择模式，输入提示词，开始创作</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-status" id="resultStatus" style="display: none;">
+                        <div class="status-info">
+                            <span id="modeBadge" class="status-badge status-processing">模式</span>
+                            <span id="lengthInfo">📏 0 字符</span>
+                            <span id="timeInfo">⏱️ 刚刚</span>
+                        </div>
+                        <div class="status-actions">
+                            <button class="btn" style="padding: 4px 8px; font-size: 12px;" id="statusCopyBtn">复制</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 加载状态 -->
+                <div class="loading" id="loadingIndicator" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>AI 正在创作中...</p>
+                    <small style="color: #6b7280; margin-top: 8px;">这可能需要几十秒钟，请耐心等待</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('generateForm');
+            const generateBtn = document.getElementById('generateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const selectAllBtn = document.getElementById('selectAllBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const statusCopyBtn = document.getElementById('statusCopyBtn');
+            const resultStatus = document.getElementById('resultStatus');
+            const resultContent = document.getElementById('resultContent');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+
+            // 根据模式切换选项显示
+            function toggleModeOptions() {
+                const mode = document.getElementById('mode').value;
+                const intensityGroup = document.getElementById('intensityGroup');
+                const promptTextarea = document.getElementById('prompt');
+                const promptLabel = document.querySelector('label[for="prompt"]');
+                
+                // AI降重模式显示强度选项
+                if (mode === 'ai-deduplication') {
+                    intensityGroup.style.display = 'block';
+                    promptTextarea.placeholder = '输入需要降重的文本...';
+                    promptLabel.textContent = '待降重文本';
+                } else if (mode === 'ai-detector-removal') {
+                    intensityGroup.style.display = 'none';
+                    promptTextarea.placeholder = '输入需要消痕的文本...';
+                    promptLabel.textContent = '待消痕文本';
+                } else {
+                    intensityGroup.style.display = 'none';
+                    promptTextarea.placeholder = '输入您的创作提示...';
+                    promptLabel.textContent = '提示词';
+                }
+            }
+
+            // 页面加载时执行一次
+            toggleModeOptions();
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(form);
+                const data = {
+                    mode: formData.get('mode'),
+                    prompt: formData.get('prompt'),
+                    style: formData.get('style') || null,
+                    characters: formData.get('characters') || null,
+                    background: formData.get('background') || null,
+                    intensity: formData.get('intensity') || null
+                };
+
+                // 显示加载状态
+                generateBtn.disabled = true;
+                generateBtn.textContent = '生成中...';
+                loadingIndicator.style.display = 'flex';
+
+                try {
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        displayContent(result.content);
+                        showToast('生成成功！', 'success');
+                    } else {
+                        throw new Error(result.error || '生成失败');
+                    }
+                } catch (error) {
+                    console.error('生成错误:', error);
+                    showToast('生成失败: ' + error.message, 'error');
+                    displayError(error.message);
+                } finally {
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = '开始生成';
+                    loadingIndicator.style.display = 'none';
+                }
+            });
+
+            // 显示内容
+            function displayContent(content) {
+                // 格式化内容：保留换行和段落结构
+                const formattedContent = content
+                    .replace(/\n\n+/g, '</p><p>')  // 双换行转为段落
+                    .replace(/\n/g, '<br>');        // 单换行转为换行
+                
+                resultContent.innerHTML = `
+                    <div class="content-display">
+                        <p>${formattedContent}</p>
+                    </div>
+                `;
+                
+                // 添加内容标记
+                resultContent.classList.add('has-content');
+                resultContent.classList.remove('empty');
+                
+                // 显示状态栏
+                showResultStatus('success', content.length);
+                
+                debugLog('内容已显示', {
+                    length: content.length,
+                    formattedLength: formattedContent.length
+                });
+            }
+
+            // 显示错误
+            function displayError(error) {
+                resultContent.innerHTML = `
+                    <div style="color: #ef4444; text-align: center; padding: 40px;">
+                        <div style="font-size: 48px; margin-bottom: 12px;">❌</div>
+                        <p style="font-size: 16px; margin-bottom: 8px;">${error}</p>
+                        <p style="font-size: 14px; color: #6b7280;">请检查网络连接或稍后重试</p>
+                    </div>
+                `;
+                
+                resultContent.classList.add('has-content');
+                resultContent.classList.remove('empty');
+                
+                // 显示状态栏
+                showResultStatus('error', 0);
+                
+                debugLog('错误已显示', { error: error });
+            }
+
+            // 显示结果状态
+            function showResultStatus(status, length) {
+                const modeSelect = document.getElementById('mode');
+                const modeText = modeSelect.options[modeSelect.selectedIndex].text;
+                const modeBadge = document.getElementById('modeBadge');
+                const lengthInfo = document.getElementById('lengthInfo');
+                const timeInfo = document.getElementById('timeInfo');
+                
+                // 更新模式徽章
+                modeBadge.textContent = modeText;
+                modeBadge.className = 'status-badge';
+                if (status === 'success') {
+                    modeBadge.classList.add('status-success');
+                } else if (status === 'error') {
+                    modeBadge.classList.add('status-error');
+                } else {
+                    modeBadge.classList.add('status-processing');
+                }
+                
+                // 更新长度信息
+                lengthInfo.textContent = `📏 ${length.toLocaleString()} 字符`;
+                
+                // 更新时间
+                const now = new Date();
+                timeInfo.textContent = `⏱️ ${now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+                
+                // 显示状态栏
+                resultStatus.style.display = 'flex';
+            }
+
+            // 清空内容
+            function clearContent() {
+                resultContent.innerHTML = `
+                    <div class="placeholder">
+                        <div class="placeholder-icon">✨</div>
+                        <div class="placeholder-text">生成的内容将在这里显示</div>
+                        <div class="placeholder-sub">选择模式，输入提示词，开始创作</div>
+                    </div>
+                `;
+                
+                resultContent.classList.remove('has-content');
+                resultContent.classList.add('empty');
+                
+                // 隐藏状态栏
+                resultStatus.style.display = 'none';
+                
+                showToast('内容已清空', 'success');
+                debugLog('内容已清空', {});
+            }
+
+            // 清空内容
+            clearBtn.addEventListener('click', function() {
+                if (resultContent.classList.contains('has-content')) {
+                    clearContent();
+                } else {
+                    showToast('没有可清空的内容', 'error');
+                }
+            });
+
+            // 状态栏复制按钮
+            statusCopyBtn.addEventListener('click', function() {
+                copyBtn.click();
+            });
+
+            // 全选内容
+            selectAllBtn.addEventListener('click', function() {
+                const text = resultContent.innerText;
+                if (!text || text.trim() === '' || text.includes('生成的内容将在这里显示')) {
+                    showToast('没有可选择的文本', 'error');
+                    return;
+                }
+                
+                try {
+                    // 创建临时文本域用于选择
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    textarea.style.top = '0';
+                    textarea.style.left = '0';
+                    textarea.style.width = '100%';
+                    textarea.style.height = '100%';
+                    textarea.style.zIndex = '9999';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    
+                    textarea.select();
+                    textarea.setSelectionRange(0, 99999); // 移动端兼容
+                    
+                    // 延迟显示，让用户看到选择效果
+                    setTimeout(() => {
+                        textarea.style.opacity = '1';
+                        textarea.style.background = '#f3f4f6';
+                        textarea.style.padding = '20px';
+                        
+                        // 5秒后移除
+                        setTimeout(() => {
+                            document.body.removeChild(textarea);
+                        }, 5000);
+                    }, 100);
+                    
+                    showToast('文本已全选，按 Ctrl+C 复制', 'success');
+                    debugLog('文本已全选', { length: text.length });
+                    
+                } catch (err) {
+                    console.error('全选失败:', err);
+                    showToast('全选失败，请手动选择文本', 'error');
+                }
+            });
+            copyBtn.addEventListener('click', function() {
+                const text = resultContent.innerText;
+                if (!text || text.trim() === '' || text.includes('生成的内容将在这里显示')) {
+                    showToast('没有可复制的内容', 'error');
+                    return;
+                }
+                
+                // 尝试使用现代 API
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast('内容已复制到剪贴板', 'success');
+                    }).catch(err => {
+                        console.error('复制失败:', err);
+                        fallbackCopy(text);
+                    });
+                } else {
+                    // 降级方案
+                    fallbackCopy(text);
+                }
+            });
+
+            // 降级复制方案
+            function fallbackCopy(text) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    showToast('内容已复制到剪贴板', 'success');
+                } catch (err) {
+                    console.error('降级复制失败:', err);
+                    showToast('复制失败，请手动选择文本复制', 'error');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            }
+
+            // 下载内容
+            downloadBtn.addEventListener('click', function() {
+                const text = resultContent.innerText;
+                if (!text || text.trim() === '' || text.includes('生成的内容将在这里显示')) {
+                    showToast('没有可下载的内容', 'error');
+                    return;
+                }
+                
+                try {
+                    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const timestamp = new Date().toISOString().slice(0, 19).replace(/[:-]/g, '');
+                    a.href = url;
+                    a.download = `novel_gen_${timestamp}.txt`;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    // 清理
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 100);
+                    
+                    showToast('文件下载已开始', 'success');
+                } catch (err) {
+                    console.error('下载失败:', err);
+                    showToast('下载失败，请刷新页面重试', 'error');
+                }
+            });
+
+            // 显示提示
+            function showToast(message, type) {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                
+                // 3秒后自动消失
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(400px)';
+                    toast.style.transition = 'all 0.3s ease';
+                    setTimeout(() => {
+                        if (document.body.contains(toast)) {
+                            document.body.removeChild(toast);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+            
+            // 添加调试功能
+            function debugLog(action, details) {
+                console.log(`[AI Novel Generator] ${action}:`, details);
+            }
+            
+            // 监听内容变化，用于调试
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.type === 'childList') {
+                        debugLog('内容变化', {
+                            target: mutation.target,
+                            addedNodes: mutation.addedNodes.length
+                        });
+                    }
+                });
+            });
+            
+            observer.observe(resultContent, { childList: true, subtree: true });
+            
+            // 页面加载完成提示
+            debugLog('页面初始化', {
+                copyApi: !!navigator.clipboard,
+                copyApiWrite: !!(navigator.clipboard && navigator.clipboard.writeText),
+                userAgent: navigator.userAgent
+            });
+        });
+    </script>
+</body>
+</html>

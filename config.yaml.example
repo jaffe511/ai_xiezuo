@@ -1,9 +1,19 @@
 # AI Novel Generator 配置文件模板
 # 复制此文件为 config.yaml 并填入实际的配置值
 
-# Anthropic Claude API 配置
+# API 提供商选择：anthropic 或 volcengine
+api_provider: "anthropic"
+
+# Anthropic Claude API 配置（当 api_provider=anthropic 时使用）
 api_key: "your-anthropic-api-key"
 model: "claude-3-5-sonnet-20241022"
+
+# 火山引擎 API 配置（当 api_provider=volcengine 时使用）
+# api_key: "your-volcengine-api-key"
+# model: "doubao-pro-32k"
+# api_endpoint: "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
+
+# 通用 API 配置
 max_tokens: 2000
 temperature: 0.7
 context_window: 100000

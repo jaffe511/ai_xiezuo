@@ -9,6 +9,7 @@ import sys
 from typing import Optional
 
 from novel_gen.api_client import ClaudeAPIClient
+from novel_gen.volcengine_client import VolcengineAPIClient
 from novel_gen.config import ConfigManager
 from novel_gen.context import ContextManager
 from novel_gen.exceptions import NovelGenError
@@ -105,13 +106,26 @@ def create_generator(mode: str, config: ConfigManager, context_manager: Optional
     Raises:
         ValueError: 不支持的生成模式
     """
-    # 创建 API 客户端
-    api_client = ClaudeAPIClient(
-        api_key=config.get('api_key'),
-        model=config.get('model'),
-        max_retries=3,
-        retry_delay=1.0
-    )
+    # 创建 API 客户端（根据配置选择提供商）
+    api_provider = config.get('api_provider', 'anthropic')
+
+    if api_provider == 'volcengine':
+        # 使用火山引擎客户端
+        api_client = VolcengineAPIClient(
+            api_key=config.get('api_key'),
+            model=config.get('model'),
+            endpoint=config.get('api_endpoint', 'https://ark.cn-beijing.volces.com/api/v3/chat/completions'),
+            max_retries=3,
+            retry_delay=1.0
+        )
+    else:
+        # 使用 Anthropic 客户端
+        api_client = ClaudeAPIClient(
+            api_key=config.get('api_key'),
+            model=config.get('model'),
+            max_retries=3,
+            retry_delay=1.0
+        )
 
     if mode == 'continue':
         return ContinueGenerator(api_client)
