@@ -98,42 +98,42 @@
     - 测试配置文件读取（创建临时 YAML 文件）
     - 验证正确性属性：配置文件中的 API 密钥必须非空
 
-- [ ] 6. 实现上下文管理器
-  - [ ] 6.1 创建 ContextManager 类
+- [x] 6. 实现上下文管理器
+  - [x] 6.1 创建 ContextManager 类
     - 在 novel_gen/context.py 中实现 ContextManager 类
     - 实现 __init__ 方法，初始化 max_tokens、history、summaries
     - 参考 design.md 第 233-237 行的接口定义
 
-  - [ ] 6.2 实现内容管理方法
+  - [x] 6.2 实现内容管理方法
     - 实现 add_content 方法，添加新章节到历史
     - 实现 _count_tokens 私有方法，估算文本 token 数量
     - 参考 design.md 第 239-242 行的接口定义
 
-  - [ ] 6.3 实现上下文获取方法
+  - [x] 6.3 实现上下文获取方法
     - 实现 get_context 方法，组装摘要和最近章节
     - 保留最近 3 章的完整内容
     - 摘要和章节之间用换行分隔
     - 参考 design.md 第 244-251 行的接口定义
 
-  - [ ] 6.4 实现自动摘要触发逻辑
+  - [x] 6.4 实现自动摘要触发逻辑
     - 实现 summarize_if_needed 方法
     - 实现 _total_tokens 私有方法，计算总 token 数
     - 当总 token 超过 max_tokens * 0.8 时触发摘要
     - 参考 design.md 第 253-256 行的接口定义
 
-  - [ ] 6.5 实现章节摘要方法
+  - [x] 6.5 实现章节摘要方法
     - 实现 _summarize_early_chapters 方法
     - 对早期章节内容调用 Claude API 进行摘要
     - 保留最近 3 章，将早期章节替换为摘要
     - 参考 design.md 第 258-267 行的接口定义
 
-  - [ ] 6.6 实现上下文持久化方法
+  - [x] 6.6 实现上下文持久化方法
     - 实现 save_to_file 方法，将上下文保存为 JSON
     - 实现 load_from_file 方法，从 JSON 加载上下文
     - 使用 UTF-8 编码
     - 参考 design.md 第 269-283 行的接口定义
 
-  - [ ] 6.7 为上下文管理器编写单元测试
+  - [x] 6.7 为上下文管理器编写单元测试
     - 测试内容添加和获取
     - 测试自动摘要触发条件（模拟 token 计数）
     - 测试上下文文件读写（创建临时文件）
