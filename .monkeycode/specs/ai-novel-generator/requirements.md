@@ -10,11 +10,16 @@ AI 小说生成系统是一个命令行工具，能够利用大语言模型 API 
 - **User**: 使用本系统的作者或创作者
 - **Prompt**: 用户提供的文本输入，包括故事开头、大纲、角色描述等
 - **Claude API**: Anthropic Claude 大语言模型应用程序编程接口
-- **Generation Mode**: 生成模式，包括续写、大纲生成、定制化生成等
+- **Generation Mode**: 生成模式，包括续写、大纲生成、定制化生成、世界观生成、人物设定、剧情设定、自动审稿、AI 检测等
 - **Context Window**: Claude 模型能够处理的最大文本长度（Claude 3.5 Sonnet: 200K tokens）
 - **Serialization**: 将数据转换为可存储或传输的格式
 - **Parser**: 解析器，将文本数据转换为程序内部数据结构
 - **Summary**: 对早期章节内容的压缩描述，用于节省上下文窗口空间
+- **世界观**: 故事发生的背景设定，包括时代、地理、社会制度、魔法/科技系统等
+- **人物设定**: 角色的详细描述，包括外貌、性格、背景、能力、关系等
+- **剧情设定**: 故事的主要情节线索、冲突、转折点等规划
+- **自动审稿**: 对生成的文本进行语法、逻辑、连贯性等方面的检查和修改建议
+- **朱雀 AI 检测**: 使用朱雀 AI 服务检测文本的原创性和 AI 生成特征
 
 ## Technical Decisions
 
@@ -154,3 +159,63 @@ AI 小说生成系统是一个命令行工具，能够利用大语言模型 API 
 3. WHILE 执行命令时，the system SHALL 记录关键操作和 API 调用到日志文件
 4. IF 日志文件超过指定大小限制，the system SHALL 执行日志轮转
 5. WHERE 用户启用了调试模式，the system SHALL 记录详细的调试信息包括 API 请求和响应
+
+### Requirement 11: 世界观生成模式
+
+**User Story:** AS 作者，I want 自动生成故事的世界观设定，so that 我能够建立完整的故事背景体系。
+
+#### Acceptance Criteria
+
+1. WHEN 用户使用 `--mode world-building --prompt <主题或构思>` 参数，the system SHALL 生成完整的世界观设定
+2. WHILE 生成世界观时，the system SHALL 包含时代背景、地理环境、社会制度、魔法/科技系统、种族/势力等要素
+3. WHEN 用户指定了世界观类型（如奇幻、科幻、都市），the system SHALL 生成符合该类型特征的设定
+4. IF 主题描述过于简短，the system SHALL 询问用户更多细节或使用默认模板生成
+5. WHERE 用户提供了已有的世界观片段，the system SHALL 基于这些片段进行扩展和完善
+
+### Requirement 12: 人物设定生成模式
+
+**User Story:** AS 作者，I want 自动生成角色的详细设定，so that 我能够快速创建丰富立体的角色形象。
+
+#### Acceptance Criteria
+
+1. WHEN 用户使用 `--mode character --prompt <角色名称或描述>` 参数，the system SHALL 生成详细的人物设定
+2. WHILE 生成人物设定时，the system SHALL 包含外貌特征、性格特点、背景故事、能力/技能、角色关系等信息
+3. WHEN 用户指定了角色的定位（主角、反派、配角），the system SHALL 生成符合该定位特征的设定
+4. IF 用户提供了世界观信息，the system SHALL 确保角色设定与世界观保持一致
+5. WHERE 用户需要生成多个角色，the system SHALL 支持批量生成或交互式逐个生成
+
+### Requirement 13: 剧情设定生成模式
+
+**User Story:** AS 作者，I want 自动生成故事的主要剧情设定，so that 我能够规划故事的冲突、转折和发展方向。
+
+#### Acceptance Criteria
+
+1. WHEN 用户使用 `--mode plot --prompt <故事构思>` 参数，the system SHALL 生成详细的剧情设定
+2. WHILE 生成剧情设定时，the system SHALL 包含主要冲突、情节转折点、角色发展弧线、故事结局等要素
+3. WHEN 用户指定了故事类型（如冒险、悬疑、爱情），the system SHALL 生成符合该类型特征的剧情结构
+4. IF 用户提供了人物设定，the system SHALL 基于角色特征设计相关的剧情发展
+5. WHERE 用户需要生成多章节的剧情规划，the system SHALL 生成章节级别的情节大纲
+
+### Requirement 14: 自动审稿功能
+
+**User Story:** AS 作者，I want 对生成的文本进行自动审稿，so that 我能够发现并修正语法、逻辑和连贯性问题。
+
+#### Acceptance Criteria
+
+1. WHEN 用户使用 `--mode review --input <文本文件>` 参数，the system SHALL 对文本进行全面的审稿检查
+2. WHILE 执行审稿时，the system SHALL 检查语法错误、标点使用、段落结构、逻辑连贯性、用词准确性等方面
+3. WHEN 发现问题，the system SHALL 提供具体的问题位置、问题描述和修改建议
+4. IF 文本中存在多个问题，the system SHALL 按照严重程度和类型分类显示问题列表
+5. WHERE 用户指定了审稿侧重点（如语法、逻辑、风格），the system SHALL 重点检查指定方面
+
+### Requirement 15: 朱雀 AI 检测功能
+
+**User Story:** AS 作者，I want 使用朱雀 AI 检测文本的原创性和 AI 生成特征，so that 我能够了解文本的创作来源和独特性。
+
+#### Acceptance Criteria
+
+1. WHEN 用户使用 `--mode detect --input <文本文件>` 参数，the system SHALL 调用朱雀 AI 服务对文本进行检测
+2. WHILE 执行检测时，the system SHALL 提供原创性评分、AI 生成概率、相似度分析等指标
+3. WHEN 检测完成，the system SHALL 生成详细的检测报告，包含各项指标和分析结果
+4. IF 朱雀 API 调用失败，the system SHALL 显示错误信息并提供重试选项
+5. WHERE 用户需要批量检测多个文件，the system SHALL 支持批量检测并生成汇总报告

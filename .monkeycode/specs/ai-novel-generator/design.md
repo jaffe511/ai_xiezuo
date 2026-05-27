@@ -5,9 +5,9 @@ Updated: 2026-05-27
 
 ## Description
 
-AI Novel Generator 是一个基于 Anthropic Claude API 的命令行工具，用于辅助小说创作。该工具支持多种生成模式（续写、大纲、定制化、长篇连载），并通过自动摘要策略管理长文本上下文，确保生成内容的连贯性和质量。
+AI Novel Generator 是一个基于 Anthropic Claude API 的命令行工具，用于辅助小说创作。该工具支持多种生成模式（续写、大纲、定制化、长篇连载、世界观生成、人物设定、剧情设定），并提供自动审稿和朱雀 AI 检测功能。系统通过自动摘要策略管理长文本上下文，确保生成内容的连贯性和质量。
 
-系统采用模块化架构，将命令行接口、LLM 交互、上下文管理、文件 I/O 等功能分离，便于维护和扩展。
+系统采用模块化架构，将命令行接口、LLM 交互、上下文管理、文件 I/O、文本分析等功能分离，便于维护和扩展。
 
 ## Architecture
 
@@ -19,32 +19,56 @@ graph TD
     C -->|Outline| E[Outline Generator]
     C -->|Custom| F[Custom Generator]
     C -->|Serial| G[Serial Generator]
-    D --> H[Context Manager]
-    E --> H
-    F --> H
-    G --> H
-    H --> I[Claude API Client]
-    I --> J[Response Processor]
-    J --> K[Output Formatter]
-    K --> L[File Writer]
-    H --> M[Summary Generator]
-    M --> H
-    N[Config Manager] --> H
+    C -->|World Building| H1[World Generator]
+    C -->|Character| H2[Character Generator]
+    C -->|Plot| H3[Plot Generator]
+    C -->|Review| H4[Review Analyzer]
+    C -->|Detect| H5[Zhuque Detector]
+    D --> I[Context Manager]
+    E --> I
+    F --> I
+    G --> I
+    I --> J[Claude API Client]
+    J --> K[Response Processor]
+    K --> L[Output Formatter]
+    L --> M[File Writer]
+    I --> N[Summary Generator]
     N --> I
-    O[Logger] --> A
-    O --> I
+    H4 --> J
+    H5 --> P[Zhuque API Client]
+    O[Config Manager] --> I
     O --> J
-    O --> L
+    O --> P
+    Q[Logger] --> A
+    Q --> J
+    Q --> K
+    Q --> M
+    Q --> P
 
     subgraph "Core Components"
-        H
         I
         J
+        K
+    end
+
+    subgraph "Generators"
+        D
+        E
+        F
+        G
+        H1
+        H2
+        H3
+    end
+
+    subgraph "Analyzers"
+        H4
+        H5
     end
 
     subgraph "Utilities"
-        N
         O
+        Q
     end
 ```
 
@@ -224,7 +248,146 @@ class SerialGenerator(Generator):
 
 **Dependencies**: Generator, Claude API Client, Context Manager
 
-### 8. Context Manager
+### 8. World Building Generator
+
+**Description**: 实现世界观生成模式
+
+**Interface**:
+```python
+class WorldBuildingGenerator(Generator):
+    def build_prompt(self, args: argparse.Namespace, context: Context) -> str:
+        world_type = getattr(args, 'world_type', '通用')
+        prompt = f"请为以下主题生成完整的世界观设定，世界观类型：{world_type}\n\n"
+        prompt += f"主题：{args.prompt}\n\n"
+        prompt += "世界观应包含：时代背景、地理环境、社会制度、魔法/科技系统、种族/势力等要素"
+        return prompt
+
+    def generate(self, args: argparse.Namespace) -> GenerationResult:
+        prompt = self.build_prompt(args, Context())
+        response = self.api_client.generate(prompt, max_tokens=3000)
+        return GenerationResult(content=response.text, mode='world-building')
+```
+
+**Dependencies**: Generator, Claude API Client
+
+### 9. Character Generator
+
+**Description**: 实现人物设定生成模式
+
+**Interface**:
+```python
+class CharacterGenerator(Generator):
+    def build_prompt(self, args: argparse.Namespace, context: Context) -> str:
+        role = getattr(args, 'role', '角色')
+        prompt = f"请为以下角色生成详细的人物设定，角色定位：{role}\n\n"
+        prompt += f"角色名称或描述：{args.prompt}\n\n"
+        prompt += "人物设定应包含：外貌特征、性格特点、背景故事、能力/技能、角色关系等信息"
+        return prompt
+
+    def generate(self, args: argparse.Namespace) -> GenerationResult:
+        prompt = self.build_prompt(args, Context())
+        response = self.api_client.generate(prompt, max_tokens=2000)
+        return GenerationResult(content=response.text, mode='character')
+```
+
+**Dependencies**: Generator, Claude API Client
+
+### 10. Plot Generator
+
+**Description**: 实现剧情设定生成模式
+
+**Interface**:
+```python
+class PlotGenerator(Generator):
+    def build_prompt(self, args: argparse.Namespace, context: Context) -> str:
+        story_type = getattr(args, 'story_type', '通用')
+        prompt = f"请为以下故事构思生成详细的剧情设定，故事类型：{story_type}\n\n"
+        prompt += f"故事构思：{args.prompt}\n\n"
+        prompt += "剧情设定应包含：主要冲突、情节转折点、角色发展弧线、故事结局等要素"
+        return prompt
+
+    def generate(self, args: argparse.Namespace) -> GenerationResult:
+        prompt = self.build_prompt(args, Context())
+        response = self.api_client.generate(prompt, max_tokens=3000)
+        return GenerationResult(content=response.text, mode='plot')
+```
+
+**Dependencies**: Generator, Claude API Client
+
+### 11. Review Analyzer
+
+**Description**: 实现自动审稿功能
+
+**Interface**:
+```python
+class ReviewAnalyzer:
+    def __init__(self, api_client: ClaudeAPIClient):
+        self.api_client = api_client
+
+    def analyze(self, text: str, focus_areas: Optional[List[str]] = None) -> ReviewResult:
+        """分析文本并返回审稿结果"""
+        prompt = self._build_review_prompt(text, focus_areas)
+        response = self.api_client.generate(prompt, max_tokens=4000)
+        return self._parse_review_response(response.text)
+
+    def _build_review_prompt(self, text: str, focus_areas: Optional[List[str]] = None) -> str:
+        """构建审稿提示词"""
+        prompt = "请对以下文本进行审稿检查，找出语法、逻辑、连贯性等方面的问题：\n\n"
+        if focus_areas:
+            prompt += f"重点检查方面：{', '.join(focus_areas)}\n\n"
+        prompt += f"文本：\n{text}\n\n"
+        prompt += "请以结构化格式返回问题列表，包括问题位置、问题描述、修改建议"
+        return prompt
+
+    def _parse_review_response(self, response: str) -> ReviewResult:
+        """解析审稿响应"""
+        # 实现解析逻辑，将响应转换为 ReviewResult 对象
+        pass
+```
+
+**Dependencies**: Claude API Client
+
+### 12. Zhuque AI Detector
+
+**Description**: 实现朱雀 AI 检测功能
+
+**Interface**:
+```python
+class ZhuqueDetector:
+    def __init__(self, api_key: str, endpoint: str):
+        self.api_key = api_key
+        self.endpoint = endpoint
+
+    def detect(self, text: str) -> DetectionResult:
+        """调用朱雀 AI 检测文本"""
+        try:
+            response = self._call_zhuque_api(text)
+            return DetectionResult(
+                originality_score=response['originality_score'],
+                ai_probability=response['ai_probability'],
+                similarity_analysis=response['similarity_analysis'],
+                report=self._generate_report(response)
+            )
+        except Exception as e:
+            raise ZhuqueAPIError(f"朱雀 AI 检测失败: {str(e)}")
+
+    def _call_zhuque_api(self, text: str) -> Dict:
+        """调用朱雀 AI API"""
+        # 实现具体的 API 调用逻辑
+        pass
+
+    def _generate_report(self, response: Dict) -> str:
+        """生成检测报告"""
+        report = "朱雀 AI 检测报告\n"
+        report += f"原创性评分：{response['originality_score']}\n"
+        report += f"AI 生成概率：{response['ai_probability']}\n"
+        report += f"相似度分析：{response['similarity_analysis']}\n"
+        return report
+```
+
+**Dependencies**: requests, 朱雀 AI API
+
+### 13. Context Manager
 
 **Description**: 管理生成上下文，包括历史内容和自动摘要
 
