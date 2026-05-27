@@ -219,3 +219,16 @@ AI 小说生成系统是一个命令行工具，能够利用大语言模型 API 
 3. WHEN 检测完成，the system SHALL 生成详细的检测报告，包含各项指标和分析结果
 4. IF 朱雀 API 调用失败，the system SHALL 显示错误信息并提供重试选项
 5. WHERE 用户需要批量检测多个文件，the system SHALL 支持批量检测并生成汇总报告
+
+### Requirement 16: 长篇连载自动检测
+
+**User Story:** AS 作者，I want 在长篇连载模式下生成新章节后自动进行朱雀 AI 检测，so that 我能够实时了解每个章节的原创性质量和 AI 生成特征。
+
+#### Acceptance Criteria
+
+1. WHEN 用户在长篇连载模式下生成新章节，the system SHALL 在生成完成后自动对该章节内容进行朱雀 AI 检测
+2. WHILE 执行自动检测时，the system SHALL 在后台调用朱雀 API，不阻塞主要生成流程
+3. WHEN 检测完成，the system SHALL 将检测结果附加到章节输出中，包括原创性评分、AI 生成概率等关键指标
+4. IF 朱雀 API 调用失败或超时，the system SHALL 显示警告信息但继续保存章节内容
+5. WHERE 用户指定了 `--skip-detect` 参数，the system SHALL 跳过自动检测步骤
+6. WHERE 用户指定了 `--detect-threshold <阈值>` 参数，the system SHALL 在 AI 生成概率超过阈值时显示警告

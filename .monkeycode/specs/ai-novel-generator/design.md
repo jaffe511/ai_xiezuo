@@ -222,9 +222,11 @@ class CustomGenerator(Generator):
 **Interface**:
 ```python
 class SerialGenerator(Generator):
-    def __init__(self, api_client: ClaudeAPIClient, context_manager: ContextManager):
+    def __init__(self, api_client: ClaudeAPIClient, context_manager: ContextManager,
+                 auto_detection_manager: Optional[AutoDetectionManager] = None):
         super().__init__(api_client)
         self.context_manager = context_manager
+        self.auto_detection_manager = auto_detection_manager
 
     def build_prompt(self, args: argparse.Namespace, context: Context) -> str:
         previous_content = self.context_manager.get_context()
@@ -243,10 +245,38 @@ class SerialGenerator(Generator):
         self.context_manager.add_content(response.text)
         self.context_manager.summarize_if_needed()
 
-        return GenerationResult(content=response.text, mode='serial', chapter=args.chapter)
+        chapter_content = response.text
+        detection_result = None
+
+        # 执行自动检测
+        if self.auto_detection_manager is not None:
+            skip_detect = getattr(args, 'skip_detect', False)
+            detect_threshold = getattr(args, 'detect_threshold', None)
+
+            if skip_detect:
+                self.auto_detection_manager.set_enabled(False)
+            elif detect_threshold is not None:
+                self.auto_detection_manager.set_threshold(detect_threshold)
+
+            detection_result = self.auto_detection_manager.detect_chapter_async(
+                chapter_content, args.chapter
+            )
+
+        # 将检测结果附加到输出
+        if detection_result is not None:
+            chapter_content = self.auto_detection_manager.append_detection_to_output(
+                chapter_content, detection_result
+            )
+
+        return GenerationResult(
+            content=chapter_content,
+            mode='serial',
+            chapter=args.chapter,
+            detection_result=detection_result
+        )
 ```
 
-**Dependencies**: Generator, Claude API Client, Context Manager
+**Dependencies**: Generator, Claude API Client, Context Manager, AutoDetectionManager
 
 ### 8. World Building Generator
 
@@ -387,7 +417,69 @@ class ZhuqueDetector:
 
 **Dependencies**: requests, 朱雀 AI API
 
-### 13. Context Manager
+### 13. Auto Detection Manager
+
+**Description**: 管理长篇连载模式下的自动检测流程
+
+**Interface**:
+```python
+class AutoDetectionManager:
+    def __init__(self, zhuque_detector: ZhuqueDetector, logger):
+        self.detector = zhuque_detector
+        self.logger = logger
+        self.enabled = True
+        self.threshold = None
+
+    def detect_chapter_async(self, chapter_content: str, chapter_num: int) -> Optional[DetectionResult]:
+        """异步检测章节内容"""
+        if not self.enabled:
+            return None
+
+        try:
+            self.logger.info(f"开始检测第 {chapter_num} 章...")
+            result = self.detector.detect(chapter_content)
+            self.logger.info(f"第 {chapter_num} 章检测完成")
+
+            if self.threshold is not None and result.ai_probability > self.threshold:
+                self.logger.warning(
+                    f"第 {chapter_num} 章的 AI 生成概率 ({result.ai_probability}) 超过阈值 ({self.threshold})"
+                )
+
+            return result
+        except ZhuqueAPIError as e:
+            self.logger.warning(f"第 {chapter_num} 章检测失败: {str(e)}")
+            return None
+        except Exception as e:
+            self.logger.error(f"第 {chapter_num} 章检测过程中发生意外错误: {str(e)}")
+            return None
+
+    def set_enabled(self, enabled: bool):
+        """启用或禁用自动检测"""
+        self.enabled = enabled
+
+    def set_threshold(self, threshold: Optional[float]):
+        """设置 AI 生成概率阈值"""
+        self.threshold = threshold
+
+    def append_detection_to_output(self, content: str, detection_result: Optional[DetectionResult]) -> str:
+        """将检测结果附加到输出内容"""
+        if detection_result is None:
+            return content
+
+        detection_section = "\n\n" + "=" * 50 + "\n"
+        detection_section += "朱雀 AI 检测报告\n"
+        detection_section += "=" * 50 + "\n"
+        detection_section += f"原创性评分：{detection_result.originality_score}\n"
+        detection_section += f"AI 生成概率：{detection_result.ai_probability}\n"
+        detection_section += f"相似度分析：{detection_result.similarity_analysis}\n"
+        detection_section += "\n完整报告：\n" + detection_result.report
+
+        return content + detection_section
+```
+
+**Dependencies**: ZhuqueDetector, Logger
+
+### 14. Context Manager
 
 **Description**: 管理生成上下文，包括历史内容和自动摘要
 
@@ -580,6 +672,18 @@ class GenerationResult:
     chapter: Optional[int] = None
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
     usage: Optional[Dict] = None
+    detection_result: Optional['DetectionResult'] = None
+```
+
+### DetectionResult
+
+```python
+@dataclass
+class DetectionResult:
+    originality_score: float
+    ai_probability: float
+    similarity_analysis: str
+    report: str
 ```
 
 ### Context

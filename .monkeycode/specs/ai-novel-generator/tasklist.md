@@ -27,7 +27,17 @@
     - 包含 text 和 usage 字段
     - 参考 design.md 第 444-447 行的接口定义
 
-  - [ ] 2.5 为数据模型编写单元测试
+  - [ ] 2.5 创建 DetectionResult 数据类
+    - 在 novel_gen/models.py 中实现 DetectionResult dataclass
+    - 包含 originality_score、ai_probability、similarity_analysis、report 字段
+    - 参考 design.md 中 DetectionResult 的接口定义
+
+  - [ ] 2.6 更新 GenerationResult 数据类
+    - 在 novel_gen/models.py 中为 GenerationResult 添加 detection_result 字段
+    - 字段类型为 Optional[DetectionResult]
+    - 参考 design.md 中更新后的 GenerationResult 接口定义
+
+  - [ ] 2.7 为数据模型编写单元测试
     - 在 tests/test_models.py 中测试各数据类的实例化和字段访问
     - 测试 GenerationResult 的默认值生成（timestamp）
     - 测试 Chapter、Context 的列表字段初始化
@@ -160,10 +170,13 @@
 
   - [ ] 8.5 实现 SerialGenerator
     - 继承 Generator 类，实现 SerialGenerator
-    - 实现 __init__ 方法，接收 ContextManager 实例
+    - 实现 __init__ 方法，接收 ContextManager 和可选的 AutoDetectionManager 实例
     - 实现 build_prompt 方法，包含历史上下文和章节编号
     - 实现 generate 方法，更新上下文并触发摘要
-    - 参考 design.md 第 200-222 行的接口定义
+    - 在生成完成后调用 AutoDetectionManager 进行自动检测（如果启用）
+    - 将检测结果附加到输出内容
+    - 支持 --skip-detect 和 --detect-threshold 参数
+    - 参考 design.md 中更新后的 SerialGenerator 接口定义
 
   - [ ] 8.6 实现 WorldBuildingGenerator
     - 继承 Generator 类，实现 WorldBuildingGenerator
@@ -210,7 +223,15 @@
   - [ ] 9.4 添加朱雀 AI 相关异常
     - 在 novel_gen/exceptions.py 中添加 ZhuqueAPIError 异常类
 
-  - [ ] 9.5 为审稿和检测功能编写单元测试
+  - [ ] 9.5 实现 AutoDetectionManager 类
+    - 在 novel_gen/auto_detection.py 中实现 AutoDetectionManager 类
+    - 实现 detect_chapter_async 方法，异步检测章节内容
+    - 实现 set_enabled 方法，启用或禁用自动检测
+    - 实现 set_threshold 方法，设置 AI 生成概率阈值
+    - 实现 append_detection_to_output 方法，将检测结果附加到输出
+    - 参考 design.md 中 Auto Detection Manager 的接口定义
+
+  - [ ] 9.6 为审稿和检测功能编写单元测试
     - 测试 ReviewAnalyzer 的分析逻辑（使用 Mock API）
     - 测试 ZhuqueDetector 的检测功能（使用 Mock API）
     - 测试异常处理和错误传播
@@ -219,19 +240,19 @@
   - 确保所有测试通过，如有疑问请询问用户
 
 - [ ] 11. 实现输出格式化和文件写入
-  - [ ] 9.1 创建 OutputFormatter 类
+  - [ ] 11.1 创建 OutputFormatter 类
     - 在 novel_gen/output.py 中实现 OutputFormatter 类
     - 实现 format 静态方法，支持 txt 和 json 格式
     - json 格式包含 mode、content、chapter、timestamp 字段
     - 参考 design.md 第 364-378 行的接口定义
 
-  - [ ] 9.2 创建 FileWriter 类
+  - [ ] 11.2 创建 FileWriter 类
     - 实现 write 静态方法，写入内容到文件
     - 使用 UTF-8 编码，支持追加模式
     - 实现 check_overwrite 静态方法，检查文件是否存在并确认
     - 参考 design.md 第 389-403 行的接口定义
 
-  - [ ] 9.3 为输出模块编写单元测试
+  - [ ] 11.3 为输出模块编写单元测试
     - 测试 OutputFormatter 的 txt 和 json 格式输出
     - 测试 FileWriter 的文件写入（使用临时文件）
     - 测试 check_overwrite 的用户交互（mock input）
@@ -243,6 +264,8 @@
     - 定义 --mode 参数（choices: continue, outline, custom, serial, world-building, character, plot, review, detect）
     - 定义 --prompt、--output、--config、--verbose、--input 参数
     - 为 serial 模式添加 --chapter、--context-file 参数
+    - 为 serial 模式添加 --skip-detect 参数（跳过自动检测）
+    - 为 serial 模式添加 --detect-threshold 参数（设置 AI 生成概率阈值）
     - 为 outline 模式添加 --chapters 参数
     - 为 custom 模式添加 --style、--characters、--background 参数
     - 为 world-building 模式添加 --world-type 参数
@@ -255,6 +278,7 @@
   - [ ] 12.2 创建生成器工厂函数
     - 实现 create_generator 函数，根据 mode 参数返回对应生成器或分析器实例
     - 对于 review 和 detect 模式，返回 ReviewAnalyzer 或 ZhuqueDetector 实例
+    - 对于 serial 模式，初始化 AutoDetectionManager 并传入 SerialGenerator
     - 根据 config 初始化 ContextManager
     - 初始化所有必需的依赖项
 
@@ -263,23 +287,23 @@
     - 测试不同模式的参数组合
     - 测试无效参数的错误处理
 
-- [ ] 11. 实现日志系统
-  - [ ] 11.1 设置日志配置
+- [ ] 13. 实现日志系统
+  - [ ] 13.1 设置日志配置
     - 在 novel_gen/logging_config.py 中实现 setup_logger 函数
     - 根据 verbose 参数设置日志级别（INFO 或 DEBUG）
     - 配置日志格式，包含时间戳、级别、消息
     - 将日志输出到控制台和文件（可选）
 
-  - [ ] 11.2 实现错误处理函数
+  - [ ] 13.2 实现错误处理函数
     - 实现 handle_error 函数，统一处理异常
     - 根据异常类型显示不同的错误信息
     - 记录详细的错误堆栈到日志
 
-  - [ ] 11.3 为日志系统编写单元测试
+  - [ ] 13.3 为日志系统编写单元测试
     - 测试日志级别设置
     - 测试错误处理函数的输出
 
-- [ ] 12. 检查点 - 确保所有测试通过
+- [ ] 14. 检查点 - 确保所有测试通过
   - 确保所有测试通过，如有疑问请询问用户
 
 - [ ] 15. 实现主程序入口
@@ -296,13 +320,14 @@
 
   - [ ] 15.2 实现进度提示
     - 在生成过程中显示进度信息
-    - 例如"正在生成内容..."、"生成完成"、"正在审稿..."、"检测完成"
+    - 例如"正在生成内容..."、"生成完成"、"正在审稿..."、"检测完成"、"正在检测章节..."
 
   - [ ] 15.3 实现输出结果函数
     - 实现 output_result 函数
     - 根据 --output 参数决定输出到文件或控制台
     - 如果文件存在，调用 check_overwrite 确认
     - 支持审稿结果和检测报告的格式化输出
+    - 支持带检测结果的章节输出
 
   - [ ] 15.4 配置命令行入口点
     - 在 pyproject.toml 或 setup.py 中配置 console_scripts
@@ -312,23 +337,27 @@
     - 测试完整的命令行工作流（使用 subprocess）
     - 测试各模式的端到端功能
     - 测试审稿和检测功能
+    - 测试长篇连载自动检测功能
     - 测试错误场景的处理
 
-- [ ] 14. 创建配置文件模板
+- [ ] 16. 创建配置文件模板
   - 创建 config.yaml.example 文件
   - 包含所有配置项的示例和注释
+  - 添加朱雀 AI API 密钥配置项
+  - 添加自动检测相关配置项
   - 放在项目根目录或 docs/ 目录
 
-- [ ] 15. 创建项目文档
-  - [ ] 15.1 编写 README.md
+- [ ] 17. 创建项目文档
+  - [ ] 17.1 编写 README.md
     - 包含项目简介、安装说明、使用示例
     - 说明配置文件的设置方法
     - 列出所有命令行参数
+    - 添加长篇连载自动检测功能说明
 
-  - [ ] 15.2 编写 CONTRIBUTING.md
+  - [ ] 17.2 编写 CONTRIBUTING.md
     - 说明开发环境设置
     - 说明测试运行方法
     - 说明代码风格要求
 
-- [ ] 16. 检查点 - 确保所有测试通过
+- [ ] 18. 检查点 - 确保所有测试通过
   - 确保所有测试通过，如有疑问请询问用户
