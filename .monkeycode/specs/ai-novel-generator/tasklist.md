@@ -172,10 +172,13 @@
     - 继承 Generator 类，实现 SerialGenerator
     - 实现 __init__ 方法，接收 ContextManager 和可选的 AutoDetectionManager 实例
     - 实现 build_prompt 方法，包含历史上下文和章节编号
-    - 实现 generate 方法，更新上下文并触发摘要
-    - 在生成完成后调用 AutoDetectionManager 进行自动检测（如果启用）
-    - 将检测结果附加到输出内容
-    - 支持 --skip-detect 和 --detect-threshold 参数
+    - 实现 generate 方法，实现自动重试逻辑
+    - 在每次生成后调用 AutoDetectionManager 进行检测
+    - 如果 AI 生成概率超过阈值，自动重新生成（最多重试 3 次）
+    - 记录每次生成的 AI 生成概率和重试次数到日志
+    - 达到重试上限后，保存最后一次生成的内容并显示警告
+    - 支持通过 CLI 参数配置阈值和重试次数
+    - 在输出中显示最终的检测状态和重试信息
     - 参考 design.md 中更新后的 SerialGenerator 接口定义
 
   - [ ] 8.6 实现 WorldBuildingGenerator
@@ -200,6 +203,9 @@
     - 测试各生成器的 build_prompt 方法构建的提示词格式
     - 使用 Mock 测试 generate 方法的 API 调用
     - 测试 SerialGenerator 的上下文更新逻辑
+    - 测试 SerialGenerator 的自动重试逻辑（模拟检测失败场景）
+    - 测试 SerialGenerator 的重试上限处理
+    - 测试 SerialGenerator 的日志记录功能
 
 - [ ] 9. 实现审稿和检测功能
   - [ ] 9.1 创建 ReviewResult 数据模型
@@ -225,15 +231,21 @@
 
   - [ ] 9.5 实现 AutoDetectionManager 类
     - 在 novel_gen/auto_detection.py 中实现 AutoDetectionManager 类
-    - 实现 detect_chapter_async 方法，异步检测章节内容
+    - 实现 detect_chapter_async 方法，异步检测章节内容并记录 AI 生成概率
+    - 实现 should_regenerate 方法，判断是否需要重新生成
     - 实现 set_enabled 方法，启用或禁用自动检测
-    - 实现 set_threshold 方法，设置 AI 生成概率阈值
-    - 实现 append_detection_to_output 方法，将检测结果附加到输出
-    - 参考 design.md 中 Auto Detection Manager 的接口定义
+    - 实现 set_threshold 方法，设置 AI 生成概率阈值（默认 0.2 即 20%）
+    - 实现 set_max_retries 方法，设置最大重试次数（默认 3 次）
+    - 实现 append_detection_to_output 方法，将检测结果和重试信息附加到输出
+    - 在输出中显示重试次数和检测状态
+    - 参考 design.md 中更新后的 Auto Detection Manager 接口定义
 
   - [ ] 9.6 为审稿和检测功能编写单元测试
     - 测试 ReviewAnalyzer 的分析逻辑（使用 Mock API）
     - 测试 ZhuqueDetector 的检测功能（使用 Mock API）
+    - 测试 AutoDetectionManager 的检测和重试判断逻辑
+    - 测试 should_regenerate 方法的阈值判断
+    - 测试 append_detection_to_output 方法的格式化输出
     - 测试异常处理和错误传播
 
 - [ ] 10. 检查点 - 确保所有测试通过
@@ -265,7 +277,8 @@
     - 定义 --prompt、--output、--config、--verbose、--input 参数
     - 为 serial 模式添加 --chapter、--context-file 参数
     - 为 serial 模式添加 --skip-detect 参数（跳过自动检测）
-    - 为 serial 模式添加 --detect-threshold 参数（设置 AI 生成概率阈值）
+    - 为 serial 模式添加 --detect-threshold 参数（设置 AI 生成概率阈值，默认 0.2 即 20%）
+    - 为 serial 模式添加 --max-retry 参数（设置最大重试次数，默认 3 次）
     - 为 outline 模式添加 --chapters 参数
     - 为 custom 模式添加 --style、--characters、--background 参数
     - 为 world-building 模式添加 --world-type 参数
@@ -321,6 +334,10 @@
   - [ ] 15.2 实现进度提示
     - 在生成过程中显示进度信息
     - 例如"正在生成内容..."、"生成完成"、"正在审稿..."、"检测完成"、"正在检测章节..."
+    - 对于重试场景，显示"第 X 次重新生成..."
+    - 检测完成后显示 AI 生成概率
+    - 重试成功后显示"✓ 通过检测（AI 生成概率：X%）"
+    - 达到重试上限后显示"✗ 未通过检测（达到重试上限）"
 
   - [ ] 15.3 实现输出结果函数
     - 实现 output_result 函数

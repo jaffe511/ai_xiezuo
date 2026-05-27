@@ -239,33 +239,68 @@ class SerialGenerator(Generator):
 
     def generate(self, args: argparse.Namespace) -> GenerationResult:
         context = self.context_manager.load_context(args.context_file)
-        prompt = self.build_prompt(args, context)
-        response = self.api_client.generate(prompt, max_tokens=4000)
 
-        self.context_manager.add_content(response.text)
-        self.context_manager.summarize_if_needed()
-
-        chapter_content = response.text
-        detection_result = None
-
-        # 执行自动检测
+        # 配置自动检测
         if self.auto_detection_manager is not None:
             skip_detect = getattr(args, 'skip_detect', False)
             detect_threshold = getattr(args, 'detect_threshold', None)
+            max_retry = getattr(args, 'max_retry', None)
 
             if skip_detect:
                 self.auto_detection_manager.set_enabled(False)
-            elif detect_threshold is not None:
+            if detect_threshold is not None:
                 self.auto_detection_manager.set_threshold(detect_threshold)
+            if max_retry is not None:
+                self.auto_detection_manager.set_max_retries(max_retry)
 
-            detection_result = self.auto_detection_manager.detect_chapter_async(
-                chapter_content, args.chapter
-            )
+        # 生成章节，支持重试
+        max_retries = self.auto_detection_manager.max_retries if self.auto_detection_manager else 0
+        retry_count = 0
+        chapter_content = ""
+        detection_result = None
+
+        while retry_count <= max_retries:
+            # 构建提示词并生成
+            prompt = self.build_prompt(args, context)
+            response = self.api_client.generate(prompt, max_tokens=4000)
+
+            # 记录生成信息
+            if retry_count > 0:
+                self.logger.info(f"第 {args.chapter} 章第 {retry_count + 1} 次生成完成")
+
+            # 执行自动检测
+            if self.auto_detection_manager and self.auto_detection_manager.enabled:
+                detection_result = self.auto_detection_manager.detect_chapter_async(
+                    response.text, args.chapter
+                )
+
+                # 判断是否需要重试
+                if self.auto_detection_manager.should_regenerate(detection_result):
+                    if retry_count < max_retries:
+                        self.logger.warning(
+                            f"第 {args.chapter} 章的 AI 生成概率 ({detection_result.ai_probability:.2%}) "
+                            f"超过阈值 ({self.auto_detection_manager.threshold:.2%})，将重新生成..."
+                        )
+                        retry_count += 1
+                        continue
+                    else:
+                        self.logger.warning(
+                            f"第 {args.chapter} 章达到最大重试次数 ({max_retries})，"
+                            f"使用最后一次生成的内容"
+                        )
+
+            # 生成成功或达到重试上限，保存内容
+            chapter_content = response.text
+            break
+
+        # 更新上下文
+        self.context_manager.add_content(chapter_content)
+        self.context_manager.summarize_if_needed()
 
         # 将检测结果附加到输出
         if detection_result is not None:
             chapter_content = self.auto_detection_manager.append_detection_to_output(
-                chapter_content, detection_result
+                chapter_content, detection_result, retry_count
             )
 
         return GenerationResult(
@@ -428,7 +463,8 @@ class AutoDetectionManager:
         self.detector = zhuque_detector
         self.logger = logger
         self.enabled = True
-        self.threshold = None
+        self.threshold = 0.2  # 默认阈值 20%
+        self.max_retries = 3  # 默认最大重试次数
 
     def detect_chapter_async(self, chapter_content: str, chapter_num: int) -> Optional[DetectionResult]:
         """异步检测章节内容"""
@@ -438,12 +474,7 @@ class AutoDetectionManager:
         try:
             self.logger.info(f"开始检测第 {chapter_num} 章...")
             result = self.detector.detect(chapter_content)
-            self.logger.info(f"第 {chapter_num} 章检测完成")
-
-            if self.threshold is not None and result.ai_probability > self.threshold:
-                self.logger.warning(
-                    f"第 {chapter_num} 章的 AI 生成概率 ({result.ai_probability}) 超过阈值 ({self.threshold})"
-                )
+            self.logger.info(f"第 {chapter_num} 章检测完成，AI 生成概率: {result.ai_probability}")
 
             return result
         except ZhuqueAPIError as e:
@@ -453,15 +484,26 @@ class AutoDetectionManager:
             self.logger.error(f"第 {chapter_num} 章检测过程中发生意外错误: {str(e)}")
             return None
 
+    def should_regenerate(self, detection_result: Optional[DetectionResult]) -> bool:
+        """判断是否需要重新生成"""
+        if detection_result is None:
+            return False
+        return detection_result.ai_probability > self.threshold
+
     def set_enabled(self, enabled: bool):
         """启用或禁用自动检测"""
         self.enabled = enabled
 
     def set_threshold(self, threshold: Optional[float]):
         """设置 AI 生成概率阈值"""
-        self.threshold = threshold
+        self.threshold = threshold if threshold is not None else 0.2
 
-    def append_detection_to_output(self, content: str, detection_result: Optional[DetectionResult]) -> str:
+    def set_max_retries(self, max_retries: int):
+        """设置最大重试次数"""
+        self.max_retries = max_retries
+
+    def append_detection_to_output(self, content: str, detection_result: Optional[DetectionResult],
+                                   retry_count: int = 0) -> str:
         """将检测结果附加到输出内容"""
         if detection_result is None:
             return content
@@ -470,8 +512,16 @@ class AutoDetectionManager:
         detection_section += "朱雀 AI 检测报告\n"
         detection_section += "=" * 50 + "\n"
         detection_section += f"原创性评分：{detection_result.originality_score}\n"
-        detection_section += f"AI 生成概率：{detection_result.ai_probability}\n"
+        detection_section += f"AI 生成概率：{detection_result.ai_probability:.2%}\n"
         detection_section += f"相似度分析：{detection_result.similarity_analysis}\n"
+
+        if retry_count > 0:
+            detection_section += f"重试次数：{retry_count}\n"
+            if detection_result.ai_probability <= self.threshold:
+                detection_section += "状态：✓ 通过检测\n"
+            else:
+                detection_section += "状态：✗ 未通过检测（达到重试上限）\n"
+
         detection_section += "\n完整报告：\n" + detection_result.report
 
         return content + detection_section

@@ -228,7 +228,11 @@ AI 小说生成系统是一个命令行工具，能够利用大语言模型 API 
 
 1. WHEN 用户在长篇连载模式下生成新章节，the system SHALL 在生成完成后自动对该章节内容进行朱雀 AI 检测
 2. WHILE 执行自动检测时，the system SHALL 在后台调用朱雀 API，不阻塞主要生成流程
-3. WHEN 检测完成，the system SHALL 将检测结果附加到章节输出中，包括原创性评分、AI 生成概率等关键指标
-4. IF 朱雀 API 调用失败或超时，the system SHALL 显示警告信息但继续保存章节内容
-5. WHERE 用户指定了 `--skip-detect` 参数，the system SHALL 跳过自动检测步骤
-6. WHERE 用户指定了 `--detect-threshold <阈值>` 参数，the system SHALL 在 AI 生成概率超过阈值时显示警告
+3. WHEN 检测完成且 AI 生成概率高于 20%，the system SHALL 自动重新生成该章节内容
+4. WHILE 重新生成过程中，the system SHALL 最多重试 3 次，直到 AI 生成概率低于 20% 或达到重试上限
+5. WHEN 达到重试上限仍未通过检测，the system SHALL 显示警告信息并保存最后一次生成的内容
+6. WHERE 用户指定了 `--skip-detect` 参数，the system SHALL 跳过自动检测步骤
+7. WHERE 用户指定了 `--detect-threshold <阈值>` 参数，the system SHALL 使用自定义阈值替代默认的 20%
+8. WHERE 用户指定了 `--max-retry <次数>` 参数，the system SHALL 使用自定义重试次数替代默认的 3 次
+9. WHILE 执行重试时，the system SHALL 记录每次生成的 AI 生成概率和重试次数到日志
+10. WHERE 重新生成成功，the system SHALL 显示最终的 AI 生成概率和重试次数
