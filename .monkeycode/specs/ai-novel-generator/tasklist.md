@@ -48,14 +48,14 @@
   - 实现 ConfigError、APIError、APIRateLimitError、ContextError、FileError、ZhuqueAPIError 子类
   - 参考 design.md 第 795-821 行的错误类型定义
 
-- [ ] 4. 实现 Claude API 客户端
-  - [ ] 4.1 创建 ClaudeAPIClient 类
+- [x] 4. 实现 Claude API 客户端
+  - [x] 4.1 创建 ClaudeAPIClient 类
     - 在 novel_gen/api_client.py 中实现 ClaudeAPIClient 类
     - 实现 __init__ 方法，初始化 API 密钥和模型
     - 使用 anthropic 库创建客户端实例
     - 参考 design.md 第 294-298 行的接口定义
 
-  - [ ] 4.2 实现 generate 方法
+  - [x] 4.2 实现 generate 方法
     - 实现 generate 方法，调用 Claude Messages API
     - 支持 max_tokens 和 temperature 参数
     - 捕获 RateLimitError 并转换为 APIRateLimitError
@@ -63,12 +63,12 @@
     - 返回 ClaudeResponse 对象
     - 参考 design.md 第 300-313 行的接口定义
 
-  - [ ] 4.3 实现 API 重试逻辑
+  - [x] 4.3 实现 API 重试逻辑
     - 在 generate 方法中添加重试装饰器
     - 实现指数退避策略（最多重试 3 次）
     - 记录重试次数到日志
 
-  - [ ] 4.4 为 API 客户端编写单元测试
+  - [x] 4.4 为 API 客户端编写单元测试
     - 使用 Mock 对象模拟 anthropic 客户端
     - 测试正常 API 调用流程
     - 测试 RateLimitError 异常转换
