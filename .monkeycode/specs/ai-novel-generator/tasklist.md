@@ -143,69 +143,62 @@
 - [ ] 7. 检查点 - 确保所有测试通过
   - 确保所有测试通过，如有疑问请询问用户
 
-- [ ] 8. 实现生成器基类和具体生成器
-  - [ ] 8.1 创建 Generator 抽象基类
+- [x] 8. 实现生成器基类和具体生成器
+  - [x] 8.1 创建 Generator 抽象基类
     - 在 novel_gen/generators.py 中实现 Generator 抽象类
     - 定义 generate 和 build_prompt 抽象方法
     - 实现 __init__ 方法，接收 ClaudeAPIClient 实例
     - 参考 design.md 第 114-123 行的接口定义
 
-  - [ ] 8.2 实现 ContinueGenerator
+  - [x] 8.2 实现 ContinueGenerator
     - 继承 Generator 类，实现 ContinueGenerator
     - 实现 build_prompt 方法，构建续写提示词
     - 实现 generate 方法，调用 API 生成续写内容
     - 参考 design.md 第 134-142 行的接口定义
 
-  - [ ] 8.3 实现 OutlineGenerator
+  - [x] 8.3 实现 OutlineGenerator
     - 继承 Generator 类，实现 OutlineGenerator
     - 实现 build_prompt 方法，支持章节数量参数
     - 实现 generate 方法，生成大纲内容
     - 参考 design.md 第 152-160 行的接口定义
 
-  - [ ] 8.4 实现 CustomGenerator
+  - [x] 8.4 实现 CustomGenerator
     - 继承 Generator 类，实现 CustomGenerator
     - 实现 build_prompt 方法，支持风格、角色、背景参数
     - 实现 generate 方法，生成定制化内容
     - 参考 design.md 第 172-189 行的接口定义
 
-  - [ ] 8.5 实现 SerialGenerator
+  - [x] 8.5 实现 SerialGenerator
     - 继承 Generator 类，实现 SerialGenerator
     - 实现 __init__ 方法，接收 ContextManager 和可选的 AutoDetectionManager 实例
     - 实现 build_prompt 方法，包含历史上下文和章节编号
-    - 实现 generate 方法，实现自动重试逻辑
-    - 在每次生成后调用 AutoDetectionManager 进行检测
-    - 如果 AI 生成概率超过阈值，自动重新生成（最多重试 3 次）
-    - 记录每次生成的 AI 生成概率和重试次数到日志
-    - 达到重试上限后，保存最后一次生成的内容并显示警告
-    - 支持通过 CLI 参数配置阈值和重试次数
-    - 在输出中显示最终的检测状态和重试信息
+    - 实现 generate 方法，支持上下文更新
+    - 注意：自动检测和重试逻辑将在 Task 9 中实现
     - 参考 design.md 中更新后的 SerialGenerator 接口定义
 
-  - [ ] 8.6 实现 WorldBuildingGenerator
+  - [x] 8.6 实现 WorldBuildingGenerator
     - 继承 Generator 类，实现 WorldBuildingGenerator
     - 实现 build_prompt 方法，支持世界观类型参数
     - 实现 generate 方法，生成世界观设定
     - 参考 design.md 中 World Building Generator 的接口定义
 
-  - [ ] 8.7 实现 CharacterGenerator
+  - [x] 8.7 实现 CharacterGenerator
     - 继承 Generator 类，实现 CharacterGenerator
     - 实现 build_prompt 方法，支持角色定位参数
     - 实现 generate 方法，生成人物设定
     - 参考 design.md 中 Character Generator 的接口定义
 
-  - [ ] 8.8 实现 PlotGenerator
+  - [x] 8.8 实现 PlotGenerator
     - 继承 Generator 类，实现 PlotGenerator
     - 实现 build_prompt 方法，支持故事类型参数
     - 实现 generate 方法，生成剧情设定
     - 参考 design.md 中 Plot Generator 的接口定义
 
-  - [ ] 8.9 为生成器编写单元测试
+  - [x] 8.9 为生成器编写单元测试
     - 测试各生成器的 build_prompt 方法构建的提示词格式
     - 使用 Mock 测试 generate 方法的 API 调用
     - 测试 SerialGenerator 的上下文更新逻辑
-    - 测试 SerialGenerator 的自动重试逻辑（模拟检测失败场景）
-    - 测试 SerialGenerator 的重试上限处理
-    - 测试 SerialGenerator 的日志记录功能
+    - 注意：自动重试逻辑的测试将在 Task 9 中实现
 
 - [ ] 9. 实现审稿和检测功能
   - [ ] 9.1 创建 ReviewResult 数据模型
