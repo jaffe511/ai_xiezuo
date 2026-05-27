@@ -18,6 +18,25 @@ class DetectionResult:
 
 
 @dataclass
+class ReviewProblem:
+    """审稿问题数据模型"""
+
+    location: str
+    description: str
+    suggestion: str
+    severity: str
+
+
+@dataclass
+class ReviewResult:
+    """审稿结果数据模型"""
+
+    problems: List[ReviewProblem]
+    overall_score: float
+    severity_distribution: Dict[str, int]
+
+
+@dataclass
 class Chapter:
     """章节数据模型"""
 

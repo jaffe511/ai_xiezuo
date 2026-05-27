@@ -200,30 +200,30 @@
     - 测试 SerialGenerator 的上下文更新逻辑
     - 注意：自动重试逻辑的测试将在 Task 9 中实现
 
-- [ ] 9. 实现审稿和检测功能
-  - [ ] 9.1 创建 ReviewResult 数据模型
+- [x] 9. 实现审稿和检测功能
+  - [x] 9.1 创建 ReviewResult 数据模型
     - 在 novel_gen/models.py 中添加 ReviewResult dataclass
     - 包含问题列表、严重程度分布、总体评分等字段
 
-  - [ ] 9.2 实现 ReviewAnalyzer 类
+  - [x] 9.2 实现 ReviewAnalyzer 类
     - 在 novel_gen/review.py 中实现 ReviewAnalyzer 类
     - 实现 analyze 方法，分析文本并返回审稿结果
     - 实现 _build_review_prompt 方法，构建审稿提示词
     - 实现 _parse_review_response 方法，解析审稿响应
     - 参考 design.md 中 Review Analyzer 的接口定义
 
-  - [ ] 9.3 实现 ZhuqueDetector 类
-    - 在 novel_gen/zhuque.py 中实现 ZhuqueDetector 类
+  - [x] 9.3 实现 ZhuqueDetector 类
+    - 在 novel_gen/review.py 中实现 ZhuqueDetector 类
     - 实现 detect 方法，调用朱雀 AI API 检测文本
     - 实现 _call_zhuque_api 方法，调用朱雀 AI API
     - 实现 _generate_report 方法，生成检测报告
     - 参考 design.md 中 Zhuque AI Detector 的接口定义
 
-  - [ ] 9.4 添加朱雀 AI 相关异常
+  - [x] 9.4 添加朱雀 AI 相关异常
     - 在 novel_gen/exceptions.py 中添加 ZhuqueAPIError 异常类
 
-  - [ ] 9.5 实现 AutoDetectionManager 类
-    - 在 novel_gen/auto_detection.py 中实现 AutoDetectionManager 类
+  - [x] 9.5 实现 AutoDetectionManager 类
+    - 在 novel_gen/review.py 中实现 AutoDetectionManager 类
     - 实现 detect_chapter_async 方法，异步检测章节内容并记录 AI 生成概率
     - 实现 should_regenerate 方法，判断是否需要重新生成
     - 实现 set_enabled 方法，启用或禁用自动检测
@@ -233,7 +233,7 @@
     - 在输出中显示重试次数和检测状态
     - 参考 design.md 中更新后的 Auto Detection Manager 接口定义
 
-  - [ ] 9.6 为审稿和检测功能编写单元测试
+  - [x] 9.6 为审稿和检测功能编写单元测试
     - 测试 ReviewAnalyzer 的分析逻辑（使用 Mock API）
     - 测试 ZhuqueDetector 的检测功能（使用 Mock API）
     - 测试 AutoDetectionManager 的检测和重试判断逻辑
