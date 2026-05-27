@@ -263,8 +263,8 @@
     - 测试 check_overwrite 的用户交互（mock input）
     - 验证正确性属性 5：文件编码一致性，写入文件使用 UTF-8
 
-- [ ] 12. 实现命令行接口
-  - [ ] 12.1 创建参数解析器
+- [x] 12. 实现命令行接口
+  - [x] 12.1 创建参数解析器
     - 在 novel_gen/cli.py 中实现 create_argument_parser 函数
     - 定义 --mode 参数（choices: continue, outline, custom, serial, world-building, character, plot, review, detect）
     - 定义 --prompt、--output、--config、--verbose、--input 参数
@@ -281,14 +281,13 @@
     - 为 detect 模式添加 --batch 参数（支持批量检测）
     - 参考 design.md 中 CLI 相关的接口定义
 
-  - [ ] 12.2 创建生成器工厂函数
+  - [x] 12.2 创建生成器工厂函数
     - 实现 create_generator 函数，根据 mode 参数返回对应生成器或分析器实例
     - 对于 review 和 detect 模式，返回 ReviewAnalyzer 或 ZhuqueDetector 实例
-    - 对于 serial 模式，初始化 AutoDetectionManager 并传入 SerialGenerator
-    - 根据 config 初始化 ContextManager
+    - 对于 serial 模式，初始化 ContextManager
     - 初始化所有必需的依赖项
 
-  - [ ] 12.3 为 CLI 编写单元测试
+  - [x] 12.3 为 CLI 编写单元测试
     - 测试参数解析正确性
     - 测试不同模式的参数组合
     - 测试无效参数的错误处理

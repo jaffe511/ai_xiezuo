@@ -1,0 +1,19 @@
+# AI Novel Generator 配置文件模板
+# 复制此文件为 config.yaml 并填入实际的配置值
+
+# Anthropic Claude API 配置
+api_key: "your-anthropic-api-key"
+model: "claude-3-5-sonnet-20241022"
+max_tokens: 2000
+temperature: 0.7
+context_window: 100000
+
+# 朱雀 AI 检测配置（可选）
+zhuque_api_key: "your-zhuque-api-key"
+zhuque_endpoint: "https://api.zhuque.ai/detect"
+
+# 自动检测配置（用于 serial 模式）
+auto_detection:
+  enabled: true
+  threshold: 0.2  # AI 生成概率阈值（20%）
+  max_retries: 3  # 最大重试次数
