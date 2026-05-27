@@ -1,6 +1,6 @@
 # 需求实施计划
 
-- [ ] 1. 设置项目结构和依赖
+- [x] 1. 设置项目结构和依赖
   - 创建 Python 项目目录结构（novel_gen/、tests/、docs/）
   - 创建 requirements.txt 文件，定义项目依赖（anthropic、pyyaml、requests）
   - 创建 pyproject.toml 或 setup.py 配置项目元数据
