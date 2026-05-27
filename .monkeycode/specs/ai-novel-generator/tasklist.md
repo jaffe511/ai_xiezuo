@@ -74,25 +74,25 @@
     - 测试 RateLimitError 异常转换
     - 测试重试逻辑（通过 mock 多次失败）
 
-- [ ] 5. 实现配置管理器
-  - [ ] 5.1 创建 ConfigManager 类
+- [x] 5. 实现配置管理器
+  - [x] 5.1 创建 ConfigManager 类
     - 在 novel_gen/config.py 中实现 ConfigManager 类
     - 实现 __init__ 方法，加载配置文件或使用默认配置
     - 实现 _get_default_config_path 方法，返回 ~/.novel-gen/config.yaml
     - 参考 design.md 第 324-332 行的接口定义
 
-  - [ ] 5.2 实现配置加载逻辑
+  - [x] 5.2 实现配置加载逻辑
     - 实现 _load_config 方法，从 YAML 文件加载配置
     - 实现 _get_default_config 方法，提供默认配置字典
     - 默认配置包含 api_key、model、max_tokens、temperature、context_window
     - 优先使用环境变量 ANTHROPIC_API_KEY
     - 参考 design.md 第 334-349 行的接口定义
 
-  - [ ] 5.3 实现 get 方法
+  - [x] 5.3 实现 get 方法
     - 实现 get 方法，获取指定配置项
     - 支持默认值参数
 
-  - [ ] 5.4 为配置管理器编写单元测试
+  - [x] 5.4 为配置管理器编写单元测试
     - 测试默认配置加载
     - 测试环境变量优先级
     - 测试配置文件读取（创建临时 YAML 文件）
