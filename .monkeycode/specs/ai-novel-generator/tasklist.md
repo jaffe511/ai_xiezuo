@@ -6,38 +6,38 @@
   - 创建 pyproject.toml 或 setup.py 配置项目元数据
   - 创建 .gitignore 文件，排除 Python 临时文件和虚拟环境
 
-- [ ] 2. 实现核心数据模型
-  - [ ] 2.1 创建 GenerationResult 数据类
+- [x] 2. 实现核心数据模型
+  - [x] 2.1 创建 GenerationResult 数据类
     - 在 novel_gen/models.py 中实现 GenerationResult dataclass
     - 包含 content、mode、chapter、timestamp、usage 字段
     - 参考 design.md 第 410-420 行的接口定义
 
-  - [ ] 2.2 创建 Chapter 数据类
+  - [x] 2.2 创建 Chapter 数据类
     - 在 novel_gen/models.py 中实现 Chapter dataclass
     - 包含 number、content、tokens 字段
     - 参考 design.md 第 434-438 行的接口定义
 
-  - [ ] 2.3 创建 Context 数据类
+  - [x] 2.3 创建 Context 数据类
     - 在 novel_gen/models.py 中实现 Context dataclass
     - 包含 summaries 和 history 字段列表
     - 参考 design.md 第 425-429 行的接口定义
 
-  - [ ] 2.4 创建 ClaudeResponse 数据类
+  - [x] 2.4 创建 ClaudeResponse 数据类
     - 在 novel_gen/models.py 中实现 ClaudeResponse dataclass
     - 包含 text 和 usage 字段
     - 参考 design.md 第 444-447 行的接口定义
 
-  - [ ] 2.5 创建 DetectionResult 数据类
+  - [x] 2.5 创建 DetectionResult 数据类
     - 在 novel_gen/models.py 中实现 DetectionResult dataclass
     - 包含 originality_score、ai_probability、similarity_analysis、report 字段
     - 参考 design.md 中 DetectionResult 的接口定义
 
-  - [ ] 2.6 更新 GenerationResult 数据类
+  - [x] 2.6 更新 GenerationResult 数据类
     - 在 novel_gen/models.py 中为 GenerationResult 添加 detection_result 字段
     - 字段类型为 Optional[DetectionResult]
     - 参考 design.md 中更新后的 GenerationResult 接口定义
 
-  - [ ] 2.7 为数据模型编写单元测试
+  - [x] 2.7 为数据模型编写单元测试
     - 在 tests/test_models.py 中测试各数据类的实例化和字段访问
     - 测试 GenerationResult 的默认值生成（timestamp）
     - 测试 Chapter、Context 的列表字段初始化
