@@ -42,11 +42,11 @@
     - 测试 GenerationResult 的默认值生成（timestamp）
     - 测试 Chapter、Context 的列表字段初始化
 
-- [ ] 3. 实现异常处理体系
+- [x] 3. 实现异常处理体系
   - 创建 novel_gen/exceptions.py 文件
   - 实现 NovelGenError 基础异常类
-  - 实现 ConfigError、APIError、APIRateLimitError、ContextError、FileError 子类
-  - 参考 design.md 第 480-503 行的错误类型定义
+  - 实现 ConfigError、APIError、APIRateLimitError、ContextError、FileError、ZhuqueAPIError 子类
+  - 参考 design.md 第 795-821 行的错误类型定义
 
 - [ ] 4. 实现 Claude API 客户端
   - [ ] 4.1 创建 ClaudeAPIClient 类
